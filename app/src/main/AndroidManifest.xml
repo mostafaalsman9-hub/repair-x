@@ -1,9 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" xmlns:tools="http://schemas.android.com/tools"/>
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+    <uses-feature android:name="android.hardware.fingerprint" android:required="false"/>
     <application
         android:label="@string/app_name"
         android:icon="@drawable/ic_launcher"
@@ -19,5 +33,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".ScanActivity"/>
+        <activity android:name=".ReportActivity"/>
+        <activity android:name=".TestHubActivity"/>
+        <activity android:name=".tests.ScreenTestActivity"/>
+        <activity android:name=".tests.TouchTestActivity"/>
+        <activity android:name=".tests.SoundTestActivity"/>
+        <activity android:name=".tests.MicTestActivity"/>
+        <activity android:name=".tests.VibrationTestActivity"/>
+        <activity android:name=".tests.FlashTestActivity"/>
+        <activity android:name=".tests.CameraTestActivity"/>
+        <activity android:name=".tests.ButtonsTestActivity"/>
+        <activity android:name=".tests.SensorTestActivity"/>
+        <activity android:name=".tests.WirelessTestActivity"/>
+        <activity android:name=".tests.BiometricTestActivity"/>
     </application>
 </manifest>

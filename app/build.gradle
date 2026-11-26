@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+def kp = new Properties()
+def kpf = rootProject.file('keystore.properties')
+if (kpf.exists()) { kpf.withInputStream { kp.load(it) } }
+
+android {
+    namespace 'com.drmuostafa.repairx'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.drmuostafa.repairx"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            storeFile rootProject.file('keystore.jks')
+            storePassword kp['storePassword']
+            keyAlias kp['keyAlias']
+            keyPassword kp['keyPassword']
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+            manifestPlaceholders = [admobAppId: "ca-app-pub-5262825266462523~5768062800"]
+            buildConfigField "String", "AD_UNIT_ID", '"ca-app-pub-5262825266462523/1640794734"'
+        }
+        debug {
+            manifestPlaceholders = [admobAppId: "ca-app-pub-3940256099942544~3347511713"]
+            buildConfigField "String", "AD_UNIT_ID", '"ca-app-pub-3940256099942544/5224354917"'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:23.5.0'
+}

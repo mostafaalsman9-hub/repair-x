@@ -1,7 +1,11 @@
 package com.drmuostafa.repairx.tests;
 
+import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
 import android.os.Bundle;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import com.drmuostafa.repairx.ResultsStore;
 import com.drmuostafa.repairx.Ui;
@@ -9,16 +13,24 @@ import com.drmuostafa.repairx.Ui;
 public class FlashTestActivity extends Base {
     private boolean on;
     private String camId;
+    private TextView state;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         title("اختبار الفلاش");
         info("اضغط لتشغيل الفلاش الخلفي ثم إطفائه.");
-        android.widget.Button toggle = Ui.neonButton(this, "🔦 تشغيل / إطفاء");
+
+        LinearLayout c = card("🔦 فلاش الكاميرا الخلفية");
+        state = row(c, "الفلاش مطفأ", Ui.DIM);
+        Button toggle = Ui.neonButton(this, "🔦 تشغيل / إطفاء");
         toggle.setOnClickListener(v -> toggle());
-        root.addView(toggle);
-        confirmRow("flashlight", "هل اشتغل الفلاش وأطفئ بشكل صحيح؟");
+        c.addView(toggle);
+        confirmRowIn(c, "flash", "هل اشتغل الفلاش وأطفئ بشكل صحيح؟");
+
+        Button back = Ui.ghostButton(this, "إنهاء");
+        back.setOnClickListener(v -> finish());
+        root.addView(back);
     }
 
     private void toggle() {
@@ -26,21 +38,29 @@ public class FlashTestActivity extends Base {
             CameraManager cm = (CameraManager) getSystemService(CAMERA_SERVICE);
             if (camId == null) {
                 for (String id : cm.getCameraIdList()) {
-                    android.hardware.camera2.CameraCharacteristics c = cm.getCameraCharacteristics(id);
-                    Boolean flash = c.get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
-                    Integer facing = c.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING);
-                    if (Boolean.TRUE.equals(flash) && facing != null
-                            && facing == android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK) {
+                    CameraCharacteristics ch = cm.getCameraCharacteristics(id);
+                    Boolean flash = ch.get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                    Integer facing = ch.get(CameraCharacteristics.LENS_FACING);
+                    if (Boolean.TRUE.equals(flash) && facing != null && facing == CameraCharacteristics.LENS_FACING_BACK) {
                         camId = id;
                         break;
                     }
                 }
             }
-            if (camId == null) { result("flashlight", ResultsStore.FAIL, "لا يوجد فلاش خلفي"); return; }
+            if (camId == null) {
+                state.setText("الجهاز ما فيهوش فلاش خلفي.");
+                state.setTextColor(Ui.AMBER);
+                result("flash", ResultsStore.SKIP, "لا يوجد فلاش خلفي");
+                return;
+            }
             on = !on;
             cm.setTorchMode(camId, on);
+            state.setText(on ? "الفلاش شغال 💡 — بص على الكاميرا الخلفية" : "الفلاش مطفأ");
+            state.setTextColor(on ? Ui.GREEN : Ui.DIM);
         } catch (Exception e) {
-            result("flashlight", ResultsStore.FAIL, "خطأ: " + e.getMessage());
+            state.setText("خطأ: " + e.getMessage());
+            state.setTextColor(Ui.RED);
+            result("flash", ResultsStore.FAIL, "خطأ: " + e.getMessage());
         }
     }
 

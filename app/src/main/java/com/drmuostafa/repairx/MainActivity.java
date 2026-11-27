@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
         root.addView(sub);
 
         TextView brand = new TextView(this);
-        brand.setText("DrMUOSTAFA • v2.0");
+        brand.setText("DrMUOSTAFA • v2.1");
         brand.setTextSize(13f);
         brand.setTextColor(Ui.DIM);
         brand.setGravity(Gravity.CENTER);
@@ -91,12 +91,12 @@ public class MainActivity extends Activity {
         ((LinearLayout.LayoutParams) scan.getLayoutParams()).topMargin = Ui.dp(this, 20);
         root.addView(scan);
 
-        Button hw = Ui.ghostButton(this, "🧪 اختبارات الهاردوير التفاعلية");
+        Button hw = Ui.ghostButton(this, "🧪 اختبارات الهاردوير الشاملة (40 اختبار)");
         hw.setOnClickListener(v -> startActivity(new Intent(this, TestHubActivity.class)));
         root.addView(hw);
 
         TextView note = new TextView(this);
-        note.setText("يفحص: البطارية، الذاكرة، التخزين، المعالج، الشاشة، الشبكة، المستشعرات، الكاميرات، وكل التطبيقات المثبتة — مع تقييم من 100 وحلول لأي مشكلة.");
+        note.setText("فحص كامل للجهاز (بطارية، ذاكرة، تخزين، معالج، شاشة، شبكة، مستشعرات، كاميرات، تطبيقات) + 40 اختبار هاردوير تفاعلي: سماعات وأذن وجاك، مايك، شاشة ولمس، اهتزاز، فلاش، كاميرا وفيديو، مستشعرات، واي فاي وبلوتوث وNFC وGPS وSIM وUSB، أزرار، بصمة، وأداء وحرارة ، مع تقييم من 100 وحلول لكل مشكلة.");
         note.setTextSize(13f);
         note.setTextColor(Ui.DIM);
         note.setGravity(Gravity.CENTER);

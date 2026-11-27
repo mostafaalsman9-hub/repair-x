@@ -4,7 +4,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.view.View;
+import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -48,6 +48,22 @@ public class Ui {
         return t;
     }
 
+    /** Big neon section header used by the hub and the report. */
+    public static TextView header(Context c, String text) {
+        TextView t = new TextView(c);
+        t.setText(text);
+        t.setTextSize(16f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(PURPLE);
+        t.setLetterSpacing(0.04f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(c, 22);
+        lp.bottomMargin = dp(c, 4);
+        t.setLayoutParams(lp);
+        return t;
+    }
+
     public static TextView line(Context c, String text, int color, boolean bold) {
         TextView t = new TextView(c);
         t.setText(text);
@@ -61,12 +77,31 @@ public class Ui {
         return t;
     }
 
+    /** Small rounded status chip (green/red/amber/gray). */
+    public static TextView chip(Context c, String text, int color) {
+        TextView t = new TextView(c);
+        t.setText(text);
+        t.setTextSize(12.5f);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor((color & 0x00FFFFFF) | 0x22000000);
+        g.setStroke(dp(c, 1), (color & 0x00FFFFFF) | 0x88000000);
+        g.setCornerRadius(dp(c, 20));
+        int px = dp(c, 10), py = dp(c, 4);
+        t.setPadding(px, py, px, py);
+        t.setBackground(g);
+        return t;
+    }
+
     public static android.widget.Button neonButton(Context c, String text) {
         android.widget.Button b = new android.widget.Button(c);
         b.setText(text);
         b.setTextColor(Color.parseColor("#04121F"));
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setBackgroundResource(R.drawable.btn_neon);
+        b.setAllCaps(false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(c, 12);
@@ -78,6 +113,7 @@ public class Ui {
         android.widget.Button b = new android.widget.Button(c);
         b.setText(text);
         b.setTextColor(CYAN);
+        b.setAllCaps(false);
         GradientDrawable g = new GradientDrawable();
         g.setColor(0x00000000);
         g.setStroke(dp(c, 1), CYAN);

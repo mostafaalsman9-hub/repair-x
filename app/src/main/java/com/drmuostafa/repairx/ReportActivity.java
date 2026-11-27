@@ -2,7 +2,6 @@ package com.drmuostafa.repairx;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -15,8 +14,6 @@ import android.widget.Toast;
 import com.drmuostafa.repairx.views.GaugeView;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.FullScreenContentCallback;
-
-import java.util.Map;
 
 public class ReportActivity extends Activity {
 
@@ -46,7 +43,7 @@ public class ReportActivity extends Activity {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        int p = Ui.dp(this, 20);
+        int p = Ui.dp(this, 18);
         root.setPadding(p, Ui.dp(this, 24), p, Ui.dp(this, 32));
         sv.addView(root);
 
@@ -57,9 +54,16 @@ public class ReportActivity extends Activity {
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
+        TextView ver = new TextView(this);
+        ver.setText("DrMUOSTAFA • v2.1");
+        ver.setTextSize(12f);
+        ver.setTextColor(Ui.DIM);
+        ver.setGravity(Gravity.CENTER);
+        root.addView(ver);
+
         int color = r.score >= 70 ? Ui.GREEN : r.score >= 50 ? Ui.AMBER : Ui.RED;
         GaugeView gauge = new GaugeView(this);
-        int gs = Ui.dp(this, 230);
+        int gs = Ui.dp(this, 220);
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(gs, gs);
         glp.topMargin = Ui.dp(this, 8);
         root.addView(gauge, glp);
@@ -78,6 +82,19 @@ public class ReportActivity extends Activity {
         row.addView(hwBtn);
         root.addView(row);
 
+        // ملخص الهاردوير
+        LinearLayout sum = Ui.card(this);
+        sum.addView(Ui.cardTitle(this, "🧪 ملخص اختبارات الهاردوير"));
+        int total = ResultsStore.total();
+        int pass = ResultsStore.count(ResultsStore.PASS);
+        int fail = ResultsStore.count(ResultsStore.FAIL);
+        int skip = ResultsStore.count(ResultsStore.SKIP);
+        int untested = ResultsStore.count(ResultsStore.UNTESTED);
+        sum.addView(Ui.line(this, "✅ ناجح: " + pass + "   ❌ فشل: " + fail + "   ⏭ متخطى: " + skip
+                + "   ⚪ لم يُختبر: " + untested + "   (من " + total + ")", Ui.TEXT, true));
+        sum.addView(Ui.line(this, "الاختبارات المتخطية غالبًا معناها إن مفيش عتاد للاختبار (زي NFC أو قلم) أو الجهاز ما بيدعمش القراءة من غير روت — مش معناها عطل.", Ui.DIM, false));
+        root.addView(sum);
+
         // المشاكل والحلول
         LinearLayout issuesCard = Ui.card(this);
         issuesCard.addView(Ui.cardTitle(this, "⚠ المشاكل والحلول"));
@@ -91,17 +108,19 @@ public class ReportActivity extends Activity {
         }
         root.addView(issuesCard);
 
-        // اختبارات الهاردوير
-        LinearLayout hwCard = Ui.card(this);
-        hwCard.addView(Ui.cardTitle(this, "🧪 اختبارات الهاردوير"));
-        for (Map.Entry<String, ResultsStore.T> e : ResultsStore.tests.entrySet()) {
-            ResultsStore.T t = e.getValue();
-            String line = t.name + " — " + ResultsStore.statusText(t.status)
-                    + (t.detail.isEmpty() ? "" : " (" + t.detail + ")");
-            hwCard.addView(Ui.line(this, line, ResultsStore.statusColor(t.status), false));
+        // نتائج الهاردوير مجمّعة
+        for (ResultsStore.Group g : ResultsStore.groups) {
+            LinearLayout c = Ui.card(this);
+            c.addView(Ui.cardTitle(this, "◆ " + g.title));
+            for (String key : g.keys) {
+                ResultsStore.T t = ResultsStore.get(key);
+                if (t == null) continue;
+                c.addView(Ui.line(this, t.name + " — " + ResultsStore.statusText(t.status)
+                        + (t.detail.isEmpty() ? "" : " (" + t.detail + ")"),
+                        ResultsStore.statusColor(t.status), false));
+            }
+            root.addView(c);
         }
-        hwCard.addView(Ui.line(this, "شغّل الاختبارات من زر «اختبارات الهاردوير» بالأعلى", Ui.DIM, false));
-        root.addView(hwCard);
 
         // الأقسام
         for (Diagnostics.Section s : r.sections) {
@@ -163,12 +182,17 @@ public class ReportActivity extends Activity {
     private String fullText() {
         StringBuilder sb = new StringBuilder(Diagnostics.toText(r));
         sb.append("◆ اختبارات الهاردوير:\n");
-        for (Map.Entry<String, ResultsStore.T> e : ResultsStore.tests.entrySet()) {
-            ResultsStore.T t = e.getValue();
-            sb.append("   ").append(t.name).append(": ").append(ResultsStore.statusText(t.status));
-            if (!t.detail.isEmpty()) sb.append(" (").append(t.detail).append(")");
-            sb.append("\n");
+        for (ResultsStore.Group g : ResultsStore.groups) {
+            sb.append("  [").append(g.title).append("]\n");
+            for (String key : g.keys) {
+                ResultsStore.T t = ResultsStore.get(key);
+                if (t == null) continue;
+                sb.append("   ").append(t.name).append(": ").append(ResultsStore.statusText(t.status));
+                if (!t.detail.isEmpty()) sb.append(" (").append(t.detail).append(")");
+                sb.append("\n");
+            }
         }
+        sb.append("\nملاحظة: الاختبارات المتخطية (⏭) معناها إن العتاد غير موجود أو القراءة ممنوعة بدون روت، مش عطل.\n");
         return sb.toString();
     }
 }

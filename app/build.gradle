@@ -24,7 +24,9 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
             manifestPlaceholders = [admobAppId: "ca-app-pub-5262825266462523~5768062800"]
             buildConfigField "String", "AD_UNIT_ID", '"ca-app-pub-5262825266462523/1640794734"'
